@@ -1,0 +1,156 @@
+# Import flask and its components
+from flask import *
+import os
+
+# import the pymysql module- it helps us to create a connection btwn python flask and mysql
+import pymysql
+
+# create an flask application and give it a name
+app = Flask(__name__)
+
+
+# configure the location to where your product images will be saved on your application
+app.config["UPLOAD_FOLDER"] = "static/images"
+
+# Below is the signup route
+@app.route("/api/signup", methods = ["POST"])
+def signup():
+    if request.method == "POST":
+        # Extract diffrent details entered on the form
+        username = request.form["username"]
+        email = request.form["email"]
+        password = request.form["password"]
+        phone = request.form["phone"]
+
+        # by use of the print function lets use all those detalils sent with the upcoming request
+        # print(username, email, password, phone)
+
+        # establish a connection btwn flask/python and mysql
+        connection = pymysql.connect(host="localhost", user="root", password="", database="sokogardenonline")
+
+
+
+        # create a cursor to excecute the sql queries
+        cursor = connection.cursor()
+
+        #structure an sql to insert details from the form.
+        # %s is a placeholder - a placeholder stands in places of actual values i.e we shall replace them later
+        sql = "INSERT INTO users(username,email,phone,password) VALUES(%s, %s, %s, %s)"
+
+
+        # create a tuple that will hold the data gotten from the form
+        data = (username, email, phone, password)
+
+
+        # By use of the cursor, excecute the sql as you replace the placeholder with actual values
+        cursor.execute(sql, data)
+
+        #Commit the changes to the database
+        connection.commit()
+
+
+        return jsonify({ "message" : "User registered succesfully"})
+
+
+
+
+# Below is the login/signup route
+@app.route("/api/signin", methods = ["POST"])
+def signin():
+    if request.method == "POST":
+       email = request.form["email"] 
+       password = request.form["password"]
+
+
+       # print out the details entered
+    #print(email ,password)
+
+    #create/establish a connection  to the database
+    connection = pymysql.connect(host="localhost", user = "root", password = "" , database = "sokogardenonline")
+
+
+    #Create a cursor
+    cursor = connection.cursor()
+
+    #Structure the sql query that will check whether the email and password entered are correct.
+    sql = "SELECT * FROM users WHERE email = %s AND password = %s" 
+
+
+    #Put the data received from the form into a tuple
+    data = (email, password)
+
+    # by use of the cursor execute the sql
+    cursor.execute(sql, data)
+
+    
+    # check whether there are rows returned and store the same on a variable
+    count = cursor.rowcount
+
+
+    # If there are records returned it means the password and email. otherwise they are wrong
+    if count == 0:
+        return jsonify({"message" : "Login failed"})
+    else:
+        #There must be a user so we create a variable that will hold the details of the user fetched from the database
+        user = cursor.fetchone()
+        # return the details to the frontend as well as a message
+        return jsonify({"Message" : "User logged in sucessfully", "user" : user})
+
+
+
+
+
+# Below is the route for adding the products
+@app.route("/api/add_product", methods = (["POST"]))
+def Addproducts():
+    if request.method == "POST":
+
+
+        # Extract data entered on the form
+        product_name = request.form["product_name"]
+        product_description = request.form["product_description"]
+        product_cost = request.form["product_cost"]
+        # for the product photo, we shall fetch it for the files as shown below
+        product_photo = request.files["product_photo"]
+
+        # extract the filenameof the product photo
+        filename = product_photo.filename
+        # By use of the OS module, we can extract the file path where the image is currently saved.
+        photo_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+
+        # save the product photo to the new location
+        product_photo.save(photo_path)
+
+        # print them out to test whether they are working
+        # print(product_name, product_description, product_cost, product_photo)
+
+        # establish a connection to the db
+        connection = pymysql.connect(host = "localhost", user = "root", password ="", database = "sokogardenonline")
+
+        #create a cursor
+        cursor = connection.cursor()
+
+        #structure the sql query that will insert the product details to the database
+        sql = "INSERT INTO product_details(product_name, product_description, product_cost, product_photo) VALUES (%s, %s, %s, %s)"
+
+        # create a tuple that will hold data from the current held onto the diffrent variables declared
+        data = (product_name, product_description, product_cost, filename)
+
+        #use the cursor to execute the sql as you replace the placeholders with the actual data.
+        cursor.execute(sql, data)
+
+        # commit changes to the database
+        connection.commit()
+
+
+
+
+
+        return jsonify({"message" : "product added successfully"})
+
+
+
+
+
+# run the application
+app.run(debug=True)
