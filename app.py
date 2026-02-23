@@ -115,6 +115,7 @@ def Addproducts():
 
         # extract the filename of the product photo
         filename = product_photo.filename
+
         # By use of the OS module, we can extract the file path where the image is currently saved.
         photo_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
 
@@ -147,6 +148,30 @@ def Addproducts():
 
 
         return jsonify({"message" : "product added successfully"})
+
+
+
+# Below is the route for fetching products
+@app.route("/api/get_products")
+def get_products():
+
+    # Create a connection with the database#
+    connection = pymysql.connect(host = "localhost", user = "root", password  ="", database = "sokogardenonline")
+
+    # We create a cursor
+    cursor = connection.cursor(pymysql.cursors.DictCursor)
+
+    # We structure a query to fetch all products from the table product details
+    sql = "Select * FROM product_details"
+
+    # Excecute the query
+    cursor.execute(sql)
+
+    # Create a variable that will hold the data fetched from the table
+    products = cursor.fetchall()
+
+
+    return jsonify(products)
 
 
 
