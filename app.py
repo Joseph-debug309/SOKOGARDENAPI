@@ -113,7 +113,7 @@ def Addproducts():
         # for the product photo, we shall fetch it for the files as shown below
         product_photo = request.files["product_photo"]
 
-        # extract the filenameof the product photo
+        # extract the filename of the product photo
         filename = product_photo.filename
         # By use of the OS module, we can extract the file path where the image is currently saved.
         photo_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
