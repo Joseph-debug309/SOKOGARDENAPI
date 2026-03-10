@@ -1,6 +1,7 @@
 # Import flask and its components
 from flask import *
 import os
+from flask_cors import CORS
 
 # import the pymysql module- it helps us to create a connection btwn python flask and mysql
 import pymysql
@@ -26,7 +27,7 @@ def signup():
         # print(username, email, password, phone)
 
         # establish a connection btwn flask/python and mysql
-        connection = pymysql.connect(host="localhost", user="root", password="", database="sokogardenonline")
+        connection = pymysql.connect(host="mysql-josephdebug.alwaysdata.net", user="josephdebug", password="modcom1234", database="josephdebug_sokogarden")
 
 
 
@@ -66,7 +67,7 @@ def signin():
     #print(email ,password)
 
     #create/establish a connection  to the database
-    connection = pymysql.connect(host="localhost", user = "root", password = "" , database = "sokogardenonline")
+    connection = pymysql.connect(host="mysql-josephdebug.alwaysdata.net", user = "josephdebug", password = "modcom1234" , database = "josephdebug_sokogarden")
 
 
     #Create a cursor
@@ -126,7 +127,7 @@ def Addproducts():
         # print(product_name, product_description, product_cost, product_photo)
 
         # establish a connection to the db
-        connection = pymysql.connect(host = "localhost", user = "root", password ="", database = "sokogardenonline")
+        connection = pymysql.connect(host = "mysql-josephdebug.alwaysdata.net", user = "josephdebug", password ="modcom1234", database = "josephdebug_sokogarden")
 
         #create a cursor
         cursor = connection.cursor()
@@ -156,7 +157,7 @@ def Addproducts():
 def get_products():
 
     # Create a connection with the database#
-    connection = pymysql.connect(host="localhost",user="root",password ="",database="sokogardenonline")
+    connection = pymysql.connect(host="mysql-josephdebug.alwaysdata.net",user="josephdebug",password ="modcom1234",database="josephdebug_sokogarden")
 
     # We create a cursor
     cursor = connection.cursor(pymysql.cursors.DictCursor)
@@ -168,7 +169,7 @@ def get_products():
     cursor.execute(sql)
 
     # Create a variable that will hold the data fetched from the table
-    products = cursor.fetchall()
+    products = cursor.fetchone()
 
 
     return jsonify(products)
@@ -233,4 +234,4 @@ def mpesa_payment():
 
 
 # run the application
-app.run(debug=True)
+# app.run(debug=True)
